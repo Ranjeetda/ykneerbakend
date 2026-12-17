@@ -73,6 +73,17 @@ if (process.env.NODE_ENV === "development") {
   app.use(morgan("tiny"));
 }
 
+// Express 5 makes req.query read-only, but the sanitizers below overwrite it
+app.use((req, res, next) => {
+  Object.defineProperty(req, "query", {
+    value: { ...req.query },
+    writable: true,
+    configurable: true,
+    enumerable: true,
+  });
+  next();
+});
+
 // Sanitizes input data, prevents NoSQL injection
 app.use(mongoSanitize());
 
