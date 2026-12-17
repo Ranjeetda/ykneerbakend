@@ -1,0 +1,5 @@
+steps:
+- name: 'gcr.io/cloud-builders/docker'
+  args: [ 'build', '-t', 'gcr.io/$PROJECT_ID/ykneer-production', '-f', './Dockerfiles/Prod/Dockerfile', '.' ] # 🔄 Change here
+images:
+- 'gcr.io/$PROJECT_ID/ykneer-production' # 🔄 Change here

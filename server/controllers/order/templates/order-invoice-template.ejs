@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoice</title>
+    <style>
+        @import url(https://fonts.googleapis.com/css?family=Roboto:100,300,400,900,700,500,300,100);
+
+        * {
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #ffff;
+        }
+
+        .header {
+            padding: 10px 40px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .header-left {
+            height: 100px;
+            width: 100px;
+        }
+
+        .header-left img {
+            height: 100%;
+            width: 100%;
+        }
+
+        .header-right {
+            text-align: end;
+        }
+
+        .border {
+            position: relative;
+            background: #006BFF;
+            height: 35px;
+            width: 100%;
+        }
+
+        .title {
+            position: absolute;
+            right: 50px;
+            padding: 0px 10px;
+            background: white;
+            height: 100%;
+            font-size: 1.6em;
+        }
+
+        .color {
+            color: white;
+        }
+
+        h1 {
+            font-size: 1.5em;
+            color: #222;
+        }
+
+        h2 {
+            font-size: .7em;
+        }
+
+        h3 {
+            font-size: .7em;
+            font-weight: 350;
+            color: #777;
+        }
+
+        h4 {
+            font-size: .7em;
+            font-weight: 250;
+        }
+
+        p {
+            font-size: .7em;
+            color: #666;
+            line-height: 1.2em;
+        }
+
+        .seller-name {
+            color: #006BFF;
+            margin-top: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        td {
+            padding: 5px 0 5px 15px;
+        }
+
+        .tablesubtotal {
+            border-top: 1px dotted green;
+            border-bottom: 1px dotted green;
+        }
+    </style>
+</head>
+
+<body>
+    <% let totalQuantity=0; let subTotal=0; order.products.forEach((product,index)=> { totalQuantity +=
+        product.productQty; subTotal+=(product.unitPrice*product.productQty) }) %>
+        <% function formatDeliveryTime(deliveryTime) { if (deliveryTime==null || deliveryTime==undefined ||
+            deliveryTime=="" ) { return "" ; } var date=new Date(deliveryTime); var monthNames=["Jan", "Feb" , "Mar"
+            , "Apr" , "May" , "Jun" , "Jul" , "Aug" , "Sep" , "Oct" , "Nov" , "Dec" ]; var
+            day=date.getDate().toString().padStart(2, '0' ); var month=monthNames[date.getMonth()]; var
+            year=date.getFullYear(); var hours=date.getHours(); var minutes=date.getMinutes().toString().padStart(2, '0'
+            ); var seconds=date.getSeconds().toString().padStart(2, '0' ); var ampm=hours>= 12 ? 'PM' : 'AM';
+            hours = hours % 12;
+            hours = hours ? hours : 12;
+            var formattedTime = day + ' ' + month + ' ' + year + ' ' + hours + ':' + minutes + ':' + seconds + ' ' +
+            ampm;
+            return formattedTime;
+            } %>
+            <header class="header">
+                <table>
+                    <tr>
+                        <td>
+                            <div class="header-left"><img
+                                    src="https://waterdrop123.s3.ap-south-1.amazonaws.com/logo/logo.png"
+                                    alt="YkNeer" /></div>
+                        </td>
+                        <td>
+                            <div class="header-right">
+                                <h3>Email : contact@betatester.tech</h3>
+                                <h3>CIN- 47110WB2023PTC260191</h3>
+                            </div>
+                        </td>
+
+                    </tr>
+                </table>
+            </header>
+            <div class="border">
+                <span class="title">INVOICE</span>
+            </div>
+            <main>
+                <div style="padding: 30px 40px 10px 40px">
+                    <table>
+                        <tr class="tabletitle">
+                            <td class="slNo">
+                                <div>
+                                    <h3>Sold By:</h3>
+                                    <h4 class="seller-name">
+                                        <%= shop.name %>
+                                    </h4>
+                                    <h4>
+                                        <%= shop.address.officeNumber %>
+                                    </h4>
+                                    <h4>
+                                        <%= shop.address.landmark %>, <%= shop.address.street %>
+                                    </h4>
+                                    <h4>
+                                        <%= shop.address.city %>, <%= shop.address.state %>
+                                    </h4>
+                                    <h4>
+                                        Pincode: <%= shop.address.pincode %>
+                                    </h4>
+                                </div>
+                            </td>
+                            <td class="item" style="text-align: right;">
+                                <div style="text-align: left; display: inline-block;">
+                                    <h3>Delivered To: </h3>
+                                    <h4 style="margin-top: 10px;">
+                                        <%= order.deliveryAddress.name %>
+                                    </h4>
+                                    <h4>
+                                        <%= order.deliveryAddress.houseNumber %>, Floor <%= order.deliveryAddress.floor
+                                                %>
+                                    </h4>
+                                    <h4>
+                                        <%= order.deliveryAddress.landmark %>, <%= order.deliveryAddress.street %>
+                                    </h4>
+                                    <h4>
+                                        <%= order.deliveryAddress.city %>, <%= order.deliveryAddress.pincode %>
+                                    </h4>
+                                    <h4>
+                                        Pincode: <%= order.deliveryAddress.pincode %>
+                                    </h4>
+                                    <h4>
+                                        Contact No: <%= order.deliveryAddress.phoneNo %>
+                                    </h4>
+                                </div>
+                            </td>
+
+                        </tr>
+                    </table>
+                    <div id="order-info">
+                        <table>
+                            <tr class="tabletitle border">
+                                <td>
+                                    <h2 class="color">Sl No.</h2>
+                                </td>
+                                <td>
+                                    <h2 class="color">Items</h2>
+                                </td>
+                                <td>
+                                    <h2 class="color">Quantity</h2>
+                                </td>
+                                <td>
+                                    <h2 class="color">Unit Price</h2>
+                                </td>
+                                <td>
+                                    <h2 class="color">Amt</h2>
+                                </td>
+                            </tr>
+
+                            <% order.products.forEach((product, index)=> { %>
+                                <tr class="service">
+                                    <td class="tableitem">
+                                        <p class="itemtext">
+                                            <%= index + 1 %>
+                                        </p>
+                                    </td>
+                                    <td class="tableitem">
+                                        <p class="itemtext">
+                                            <%= product.productId.brandName %>
+                                        </p>
+                                        <p class="itemtext">
+                                            <%= product.productId.type %>
+                                        </p>
+                                    </td>
+                                    <td class="tableitem">
+                                        <p class="itemtext">
+                                            <%= product.productQty %>
+                                        </p>
+                                    </td>
+                                    <td class="tableitem">
+                                        <p class="itemtext">&#8377;<%= product.unitPrice %>
+                                        </p>
+                                    </td>
+                                    <td class="tableitem">
+                                        <p class="itemtext">&#8377;<%= (product.unitPrice * product.productQty) %>
+                                        </p>
+                                    </td>
+                                </tr>
+                                <% }) %>
+
+                                    <tr class="tablesubtotal">
+                                        <td class="tableitem">
+                                            <p>Sub-Total</p>
+                                        </td>
+                                        <td class="tableitem"></td>
+                                        <td class="tableitem">
+                                            <p>
+                                                <%= totalQuantity %>
+                                            </p>
+                                        </td>
+                                        <td class="tableitem"></td>
+                                        <td class="tableitem">
+                                            <p>&#8377; <%= subTotal %>
+                                            </p>
+                                        </td>
+                                    </tr>
+
+                                    <tr class="service">
+                                        <td class="tableitem"></td>
+                                        <td class="tableitem"></td>
+                                        <td class="tableitem">
+                                            <p>Sub-Total</p>
+                                        </td>
+                                        <td class="tableitem"></td>
+                                        <td class="tableitem">
+                                            <p>&#8377; <%= subTotal %>
+                                            </p>
+                                        </td>
+                                    </tr>
+                                    <tr class="service">
+                                        <td class="tableitem">
+                                        </td>
+                                        <td class="tableitem">
+                                            <p>Order Id: <%= order.orderId %>
+                                            </p>
+                                        </td>
+                                        <td class="tableitem">
+                                            <p>Fast Delivery</p>
+                                        </td>
+                                        <td class="tableitem"></td>
+                                        <td class="tableitem">
+                                            <p>&#8377; <%= order.fastDeliveryCharges %>
+                                            </p>
+                                        </td>
+                                    </tr>
+                                    <tr class="service">
+                                        <td class="tableitem">
+                                        </td>
+                                        <td class="tableitem">
+                                            <p>Payment Method: <%= order.paymentType %>
+                                        </td>
+                                        <td class="tableitem">
+                                            <p>Security Deposit</p>
+                                        </td>
+                                        <td class="tableitem"></td>
+                                        <td class="tableitem">
+                                            <p>&#8377; <%= order.securityMoney %>
+                                            </p>
+                                        </td>
+                                    </tr>
+                                    <tr class="service">
+                                        <td class="tableitem">
+                                        </td>
+                                        <td class="tableitem">
+                                            <p>Ordered At: <%= formatDeliveryTime(order.createdAt) %>
+                                            </p>
+                                        </td>
+                                        <td class="tableitem">
+                                            <p>Floor Charge</p>
+                                        </td>
+                                        <td class="tableitem"></td>
+                                        <td class="tableitem">
+                                            <p>&#8377; <%= order.floorCharges %>
+                                            </p>
+                                        </td>
+                                    </tr>
+                                    <tr class="tabletitle">
+                                        <td class="tableitem">
+                                        </td>
+                                        <td class="tableitem">
+                                            <p>Delivered At: <%= formatDeliveryTime(order.deliveryTime) %>
+                                            </p>
+                                        </td>
+                                        <td>
+                                            <p>
+                                                <% if (order.walletMoneyUsed> 0) { %>
+                                                    WalletMoneyUsed
+                                                    <% } else { %>
+                                                        Previous Due
+                                                        <% } %>
+                                            </p>
+                                        </td>
+                                        <td class="Rate">
+                                        </td>
+                                        <td class="payment">
+                                            <p>&#8377; <%= Math.abs(order.walletMoneyUsed) %>
+                                            </p>
+                                        </td>
+                                    </tr>
+                                    <tr class="tabletitle">
+                                        <td></td>
+                                        <td></td>
+                                        <td style="background-color: #006BFF;">
+                                            <h2 class="color">Total</h2>
+                                        </td>
+                                        <td class="Rate" style="background-color: #006BFF;">
+                                        </td>
+                                        <td class="payment" style="background-color: #006BFF;">
+                                            <h2 class="color">&#8377; <%= order.finalPaymentAmount %>
+                                            </h2>
+                                        </td>
+                                    </tr>
+                        </table>
+                    </div>
+                </div>
+            </main>
+            <footer style="margin-top:200px; margin-left:20px">
+                <p style=" color: black; height: 15px;">Invoice Id: <%= order._id %>
+                </p>
+            </footer>
+</body>
+
+</html>

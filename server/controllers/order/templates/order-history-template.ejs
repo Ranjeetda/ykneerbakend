@@ -1,0 +1,50 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Water Drop Table</title>
+</head>
+<body style="font-size: 10px;">
+    <center>
+        <table style="border: 1px solid #ccc; border-collapse: collapse; margin: 0; padding: 0; width: 90%; table-layout: fixed;">
+        <caption style=" font-size: 1.5em; margin: .5em 0 .75em;">Order Summary</caption>
+        <thead>
+          <tr style=" border: 1px solid #ddd; padding: 10px;">
+            <th style=" font-size: .85em; letter-spacing: .1em; text-transform: uppercase; padding: .625em; text-align: center;">ORDER ID</th>
+
+            <th style=" font-size: .85em; letter-spacing: .1em; text-transform: uppercase; padding: .625em; text-align: center;">CUSTOMER NAME</th>
+            <th style=" font-size: .85em; letter-spacing: .1em; text-transform: uppercase; padding: .625em; text-align: center;">CUSTOMER ADDRESS</th>
+            <th style=" font-size: .85em; letter-spacing: .1em; text-transform: uppercase; padding: .625em; text-align: center;">PRICING</th>
+            <th style=" font-size: .85em; letter-spacing: .1em; text-transform: uppercase; padding: .625em; text-align: center;">NO. OF ITEMS</th>
+            <th style=" font-size: .85em; letter-spacing: .1em; text-transform: uppercase; padding: .625em; text-align: center;">ORDERED ITEMS</th>
+        
+            <th style=" font-size: .85em; letter-spacing: .1em; text-transform: uppercase; padding: .625em; text-align: center;">PAYMENT STATUS</th>
+          
+          </tr>
+        </thead>
+        <tbody>
+          <% orders.forEach(order => { %>
+
+            <tr style=" border: 1px solid #ddd; padding: .35em; font-size: 9px;">
+                <td style="padding: .625em; text-align: center;"><%=order.orderId%><br>/<%=order.createdAt.toDateString()%></td>
+                <td style="padding: .625em; text-align: center;"><%=order.deliveryAddress.name %></td>
+                <td style="padding: .625em; text-align: center;">floor <%=order.deliveryAddress.floor%>, <%=order.deliveryAddress.street%>, <%=order.deliveryAddress.landmark%>, <%=order.deliveryAddress.city%>, <%=order.deliveryAddress.state%> - <%=order.deliveryAddress.pincode%></td>
+                <td style="padding: .625em; text-align: center;"><%=order.paymentAmount%></td>
+                <td style="padding: .625em; text-align: center;"><%=order.totalProductQuantity%></td>
+                <%  order.products.forEach(product =>{ %>
+                  <td style="padding: .625em; text-align: center;"><%=product.productId.brandName%> <%=product.productId.type%></td>
+                <% }) %>
+                <td style="padding: .625em; text-align: center;"><%=order.paymentStatus%></td>
+              </tr>
+
+          <% }) %>
+          
+        </tbody>
+        </table>
+      </center>
+</body>
+</html>
