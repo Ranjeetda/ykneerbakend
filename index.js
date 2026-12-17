@@ -161,8 +161,8 @@ app.use(function (req, res) {
 app.use(function (err, req, res, next) {
   res.type("application/json");
   res.status(500);
-  res.json({ success: false, message: "500 Server Error", data: err.stack });
-  next(err);
+  res.json({ success: false, message: "500 Server Error", data: null });
+  logger.error(err.stack);
 });
 
 const PORT = process.env.PORT;
