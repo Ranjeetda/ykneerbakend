@@ -165,7 +165,20 @@ app.use(function (err, req, res, next) {
   logger.error(err.stack);
 });
 
-const PORT = process.env.PORT;
+const missing = [
+  "DATABASE_URI",
+  "JWT_AUTH_TOKEN",
+  "SMS_URL",
+  "AWS_ACCESS_KEY",
+  "AWS_SECRET",
+  "AWS_REGION",
+  "AWS_BUCKET",
+].filter((name) => !process.env[name]);
+if (missing.length) {
+  logger.error(`Missing environment variables: ${missing.join(", ")}`);
+}
+
+const PORT = process.env.PORT || 5001;
 const server = app.listen(
   PORT,
   // "192.168.29.127",

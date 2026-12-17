@@ -6,7 +6,7 @@ require("dotenv").config({
 });
 
 const config = {
-  PORT: process.env.PORT,
+  PORT: process.env.PORT || 5001,
 
   DATABASE_URI: process.env.DATABASE_URI,
   JWT_AUTH_TOKEN: process.env.JWT_AUTH_TOKEN,
@@ -18,14 +18,7 @@ const config = {
   SMS_TEMPLATE: "{#otp#}",
 
   OTP_EXPIRY: 10,
-    // SMS_URL:
-      // "https://www.fast2sms.com/dev/bulkV2?authorization=FMWTWv8eylYWGi7faGZftlep9O3L5vEdPAiM4xNL0FH0UcFLGEL0qW0x3A3G&route=v3&sender_id=Waterdrop&message={#sms#}&language=english&flash=0&numbers={#receiver#}",
-
-  SMS_URL:
-    //waterdrop-fast2sms
-    // "https://www.fast2sms.com/dev/bulkV2?authorization=YHHMurcCOL1QXUGEn4FhbAnVzfnXgpJdyB46AB2qUhB9fZg1d3gXIrPvPGHe&variables_values={#sms#}&route=otp&numbers={#receiver#}",
-    //Captain-calling
-    "https://www.fast2sms.com/dev/bulkV2?authorization=pQm3K7XdHwNPMejzWnL8FrCycAih2Zf5BOE64o0JtGxD9RIVU1JljYbHzuxitr8L4KB0Uvqp1kacXSDs&variables_values={#sms#}&route=otp&numbers={#receiver#}",
+  SMS_URL: process.env.SMS_URL,
   PER_MARGIN: 0,
 
   AWS_ACCESS_KEY: process.env.AWS_ACCESS_KEY,

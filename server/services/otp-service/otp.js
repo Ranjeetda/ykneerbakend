@@ -9,7 +9,6 @@ exports.sendOtp = async (receiver, code) => {
   //sms template (msg)
   const { SMS_TEMPLATE:smsTemplate, OTP_EXPIRY:otpExpiry } = config
 
-  console.log(code);
   if (!smsTemplate)
     throw new ErrorResponse('Failed to load env SMS_TEMPLATE ', 500)
   let sent
