@@ -1,5 +1,5 @@
 /**
- * Adds sample banner sliders and products.
+ * Adds sample banner sliders, products, offer zone banners, an event popup and testimonials.
  *   node server/scripts/seed-sample-data.js            -> dry run (read-only)
  *   node server/scripts/seed-sample-data.js --apply    -> writes to the DB
  * Uses .env.development unless NODE_ENV=production.
@@ -12,6 +12,9 @@ const Product = require("../models/product");
 const Location = require("../models/location");
 const RefferalPage = require("../models/refferalPage");
 const ProductDescription = require("../models/productDescription");
+const ValueOrderSlider = require("../models/value-offer-slider");
+const Event = require("../models/event");
+const TestimonialNew = require("../models/testimonial-new");
 
 const apply = process.argv.includes("--apply");
 
@@ -28,6 +31,33 @@ const products = [
   { brandName: "Bisleri", type: "Water Bottle", qtyInLiters: "1", bottlesPerPack: 12, isInPack: true, unitPrice: 144, unitCostPrice: 180, productCode: "BIS-1L-PACK", image: "product-bottle-pack" },
 ];
 
+// Offer Zone banners, added for every location
+const offerZone = [
+  { name: "Buy 5 Cans, Save More", rank: 1, image: "banner-bulk" },
+  { name: "First Order Offer", rank: 2, image: "banner-welcome" },
+];
+
+// Popup shown on the home page until endDateTime (one year from the run)
+const event = {
+  eventCode: "WELCOME50",
+  title: "Welcome Bonus",
+  description: "Add money to your wallet and get Rs 50 extra.",
+  eventType: "WALLET",
+  rewardType: "BALANCE",
+  rewardAmount: 50,
+  orderAmount: 500,
+  image: "refer-earn",
+};
+
+// Sample reviews: replace with real customer reviews before launch
+const testimonials = [
+  { name: "Rohit Sharma", rank: 1, rating: 5, reviewDate: "05/11/2026", reviewText: "Water can reached in 30 minutes. Very reliable service." },
+  { name: "Priya Das", rank: 2, rating: 5, reviewDate: "12/11/2026", reviewText: "Chilled cans are really cold and the delivery boy is polite." },
+  { name: "Amit Ghosh", rank: 3, rating: 4, reviewDate: "21/11/2026", reviewText: "Good prices and easy wallet payment. Will order again." },
+  { name: "Sneha Roy", rank: 4, rating: 5, reviewDate: "02/12/2026", reviewText: "Refer and earn coins are a nice bonus. Great app!" },
+  { name: "Suman Paul", rank: 5, rating: 4, reviewDate: "09/12/2026", reviewText: "Easy to reorder every week. Cans are always sealed." },
+];
+
 // Sample images are committed in server/assets/sample-images and served by GitHub,
 // so push them before running with --apply
 const imageUrl = (name) =>
@@ -40,7 +70,8 @@ const isSample = (link = "") => link.startsWith("https://placehold.co/") || link
   const locations = await Location.find({}, "name supplierId").lean();
   console.log(`DB: ${mongoose.connection.name} | locations: ${locations.length} | existing sliders: ${await Slider.countDocuments()}`);
   locations.forEach((l) => console.log(" -", l._id.toString(), l.name));
-  console.log(`Would add ${banners.length} banners and ${products.length * locations.length} products.`);
+  console.log(`Existing offer zone: ${await ValueOrderSlider.countDocuments({ isDeleted: false })} | events: ${await Event.countDocuments()} | testimonials: ${await TestimonialNew.countDocuments({ isDeleted: false })}`);
+  console.log(`Would add ${offerZone.length * locations.length} offer zone banners, ${testimonials.length} testimonials, 1 event, ${banners.length} banners and ${products.length * locations.length} products.`);
 
   const referPage = await RefferalPage.findOne().lean();
   console.log("Refer and earn page:", referPage ? JSON.stringify(referPage) : "none");
@@ -60,6 +91,12 @@ const isSample = (link = "") => link.startsWith("https://placehold.co/") || link
       else if (isSample(existing.imageLink)) await Slider.updateOne({ _id: existing._id }, { imageLink });
     }
     for (const l of locations) {
+      for (const { image, ...o } of offerZone) {
+        const imageLink = imageUrl(image);
+        const existing = await ValueOrderSlider.findOne({ locationId: l._id, name: o.name, isDeleted: false });
+        if (!existing) await ValueOrderSlider.create({ ...o, locationId: l._id, imageLink });
+        else if (isSample(existing.imageLink)) await ValueOrderSlider.updateOne({ _id: existing._id }, { imageLink });
+      }
       for (const { image, ...p } of products) {
         const imageLink = imageUrl(image);
         const q = { locationId: l._id, productCode: p.productCode, isDeleted: false };
@@ -83,6 +120,19 @@ const isSample = (link = "") => link.startsWith("https://placehold.co/") || link
             },
           });
         }
+      }
+    }
+    const { image: eventImage, ...ev } = event;
+    const oneYear = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000);
+    const existingEvent = await Event.findOne({ eventCode: ev.eventCode });
+    if (!existingEvent) {
+      await Event.create({ ...ev, imageLink: imageUrl(eventImage), startDateTime: new Date(), endDateTime: oneYear });
+    } else if (!existingEvent.isActive || existingEvent.endDateTime < new Date()) {
+      await Event.updateOne({ _id: existingEvent._id }, { isActive: true, endDateTime: oneYear });
+    }
+    for (const t of testimonials) {
+      if (!(await TestimonialNew.exists({ name: t.name, isDeleted: false }))) {
+        await TestimonialNew.create({ ...t, profileImgLink: imageUrl("product-can") });
       }
     }
     console.log("Applied.");
