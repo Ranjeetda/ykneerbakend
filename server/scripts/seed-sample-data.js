@@ -15,17 +15,24 @@ const ProductDescription = require("../models/productDescription");
 const apply = process.argv.includes("--apply");
 
 const banners = [
-  { name: "Welcome Offer", rank: 1, imageLink: "https://placehold.co/1200x500/0a84ff/ffffff.png?text=Pure+Water+Delivered" },
-  { name: "Fast Delivery", rank: 2, imageLink: "https://placehold.co/1200x500/00b894/ffffff.png?text=Fast+Delivery+in+30+Mins" },
-  { name: "Bulk Discount", rank: 3, imageLink: "https://placehold.co/1200x500/fd9644/ffffff.png?text=Save+More+on+Bulk+Orders" },
+  { name: "Welcome Offer", rank: 1, image: "banner-welcome" },
+  { name: "Fast Delivery", rank: 2, image: "banner-delivery" },
+  { name: "Bulk Discount", rank: 3, image: "banner-bulk" },
 ];
 
 const products = [
-  { brandName: "Bisleri", type: "Water Can", qtyInLiters: "20", unitPrice: 60, unitCostPrice: 80, securityMoney: 150, isWaterChilled: false, productCode: "BIS-20L-CAN" },
-  { brandName: "Bisleri", type: "Water Can", qtyInLiters: "20", unitPrice: 70, unitCostPrice: 90, securityMoney: 150, isWaterChilled: true, productCode: "BIS-20L-CAN-CLD" },
-  { brandName: "Kinley", type: "Water Can", qtyInLiters: "20", unitPrice: 55, unitCostPrice: 75, securityMoney: 150, isWaterChilled: false, productCode: "KIN-20L-CAN" },
-  { brandName: "Bisleri", type: "Water Bottle", qtyInLiters: "1", bottlesPerPack: 12, isInPack: true, unitPrice: 144, unitCostPrice: 180, productCode: "BIS-1L-PACK" },
+  { brandName: "Bisleri", type: "Water Can", qtyInLiters: "20", unitPrice: 60, unitCostPrice: 80, securityMoney: 150, isWaterChilled: false, productCode: "BIS-20L-CAN", image: "product-can" },
+  { brandName: "Bisleri", type: "Water Can", qtyInLiters: "20", unitPrice: 70, unitCostPrice: 90, securityMoney: 150, isWaterChilled: true, productCode: "BIS-20L-CAN-CLD", image: "product-can-chilled" },
+  { brandName: "Kinley", type: "Water Can", qtyInLiters: "20", unitPrice: 55, unitCostPrice: 75, securityMoney: 150, isWaterChilled: false, productCode: "KIN-20L-CAN", image: "product-can" },
+  { brandName: "Bisleri", type: "Water Bottle", qtyInLiters: "1", bottlesPerPack: 12, isInPack: true, unitPrice: 144, unitCostPrice: 180, productCode: "BIS-1L-PACK", image: "product-bottle-pack" },
 ];
+
+// Sample images are committed in server/assets/sample-images and served by GitHub,
+// so push them before running with --apply
+const imageUrl = (name) =>
+  `https://raw.githubusercontent.com/Ranjeetda/ykneerbakend/main/server/assets/sample-images/${name}.jpg`;
+// Only placeholders and earlier sample images get replaced, never a real photo
+const isSample = (link = "") => link.startsWith("https://placehold.co/") || link.includes("/sample-images/");
 
 (async () => {
   await mongoose.connect(config.DATABASE_URI);
@@ -35,18 +42,21 @@ const products = [
   console.log(`Would add ${banners.length} banners and ${products.length * locations.length} products.`);
 
   if (apply) {
-    for (const b of banners) {
+    for (const { image, ...b } of banners) {
+      const imageLink = imageUrl(image);
       const existing = await Slider.findOne({ name: b.name, isDeleted: false });
-      if (!existing) await Slider.create(b);
-      // Repair earlier placeholder links without ".png": they return SVG, which the app cannot show
-      else if (existing.imageLink.startsWith("https://placehold.co/")) await Slider.updateOne({ _id: existing._id }, { imageLink: b.imageLink });
+      if (!existing) await Slider.create({ ...b, imageLink });
+      else if (isSample(existing.imageLink)) await Slider.updateOne({ _id: existing._id }, { imageLink });
     }
     for (const l of locations) {
-      for (const p of products) {
+      for (const { image, ...p } of products) {
+        const imageLink = imageUrl(image);
         const q = { locationId: l._id, productCode: p.productCode, isDeleted: false };
         let product = await Product.findOne(q);
         if (!product) {
-          product = await Product.create({ ...p, supplierId: l.supplierId, locationId: l._id, imageLink: "https://placehold.co/400x400/png?text=" + encodeURIComponent(p.brandName) });
+          product = await Product.create({ ...p, supplierId: l.supplierId, locationId: l._id, imageLink });
+        } else if (isSample(product.imageLink)) {
+          await Product.updateOne({ _id: product._id }, { imageLink });
         }
         if (!(await ProductDescription.exists({ productId: product._id, isDeleted: false }))) {
           const unit = p.isInPack ? `Pack of ${p.bottlesPerPack} x ${p.qtyInLiters} L bottles` : `${p.qtyInLiters} L can`;
