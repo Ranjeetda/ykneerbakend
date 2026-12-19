@@ -10,6 +10,7 @@ const config = require("../configs/config");
 const Slider = require("../models/slider-image");
 const Product = require("../models/product");
 const Location = require("../models/location");
+const RefferalPage = require("../models/refferalPage");
 const ProductDescription = require("../models/productDescription");
 
 const apply = process.argv.includes("--apply");
@@ -41,7 +42,17 @@ const isSample = (link = "") => link.startsWith("https://placehold.co/") || link
   locations.forEach((l) => console.log(" -", l._id.toString(), l.name));
   console.log(`Would add ${banners.length} banners and ${products.length * locations.length} products.`);
 
+  const referPage = await RefferalPage.findOne().lean();
+  console.log("Refer and earn page:", referPage ? JSON.stringify(referPage) : "none");
+
   if (apply) {
+    const refferalOfferImg = imageUrl("refer-earn");
+    if (!referPage) {
+      // Sample amounts (100 coins = Rs 10): set the real offer before launch
+      await RefferalPage.create({ successfullRefferalCoins: 50, refferalCoinExchnageQuantity: 100, refferalCoinExchnagePrice: 10, refferalOfferImg });
+    } else if (!referPage.refferalOfferImg || isSample(referPage.refferalOfferImg)) {
+      await RefferalPage.updateOne({ _id: referPage._id }, { refferalOfferImg });
+    }
     for (const { image, ...b } of banners) {
       const imageLink = imageUrl(image);
       const existing = await Slider.findOne({ name: b.name, isDeleted: false });
