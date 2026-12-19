@@ -1167,7 +1167,7 @@ module.exports.getOrderById = async (request, response, next) => {
     if (mongoose.Types.ObjectId.isValid(orderId)) {
       query = {
         $or: [
-          { _id: mongoose.Types.ObjectId(orderId) },
+          { _id: new mongoose.Types.ObjectId(orderId) },
           { orderId: orderId },
         ],
         isDeleted: false,
@@ -1784,7 +1784,7 @@ module.exports.filterOrdersForLocation = async (request, response, next) => {
 module.exports.getCustomersOrders = async (request, response, next) => {
   try {
     const { locationId, userId } = request.params;
-    const userIdObjectId = mongoose.Types.ObjectId(userId);
+    const userIdObjectId = new mongoose.Types.ObjectId(userId);
     var { itemsPerPage, pageNumber } = request.query;
     const { date } = request.body;
 
@@ -3077,7 +3077,7 @@ module.exports.getUserRevenueByYear = async (request, response, next) => {
     const { locationId, userId } = request.params;
     const { year } = request.body;
 
-    const userIdObjectId = mongoose.Types.ObjectId(userId);
+    const userIdObjectId = new mongoose.Types.ObjectId(userId);
 
     // Validate year input
     if (!year || isNaN(year)) {

@@ -208,7 +208,7 @@ module.exports.getAllTransactionsHistoryOfUser = async (
       });
     }
     const transactionHistory = await TransactionHistoryModel.find({
-      userId: mongoose.Types.ObjectId(userId),
+      userId: new mongoose.Types.ObjectId(userId),
     })
       .skip(skipItems)
       .limit(itemsPerPage)

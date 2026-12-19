@@ -115,7 +115,7 @@ module.exports.getUsersForLocation = async (request, response, next) => {
   try {
     const { locationId } = request.params;
     var { itemsPerPage, pageNumber, filter } = request.query;
-    const locationIdObjectId = mongoose.Types.ObjectId(locationId);
+    const locationIdObjectId = new mongoose.Types.ObjectId(locationId);
 
     pageNumber = pageNumber ? pageNumber : 1;
     itemsPerPage = itemsPerPage ? itemsPerPage : 10;

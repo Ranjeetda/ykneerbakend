@@ -495,7 +495,7 @@ module.exports.saveUserProfileAndCreateRecord = async (
       cans: [
         {
           // productId: "64b581e310e42f403de47247",
-          productId: mongoose.Types.ObjectId("64b581e310e42f403de47247"),
+          productId: new mongoose.Types.ObjectId("64b581e310e42f403de47247"),
           brandName: "RO Cans",
           qtyInLiters: 20,
           quantites: numOfCans,

@@ -18,7 +18,7 @@ module.exports = scheduleDeleteExpiredNotification;
 
 module.exports.markNotificationAsRead = async (request, response, next) => {
   const { identifierId } = request.params;
-  const identifierObjectId = mongoose.Types.ObjectId(identifierId);
+  const identifierObjectId = new mongoose.Types.ObjectId(identifierId);
   console.log(identifierObjectId);
 
   const notifications = await NotificationModel.updateMany(
@@ -36,7 +36,7 @@ module.exports.markNotificationAsRead = async (request, response, next) => {
 
 module.exports.readNotificationOnClick = async (request, response, next) => {
   const { notificationId } = request.params;
-  const notificationObjectId = mongoose.Types.ObjectId(notificationId)
+  const notificationObjectId = new mongoose.Types.ObjectId(notificationId)
 
   const notifications = await NotificationModel.findByIdAndUpdate(
     {

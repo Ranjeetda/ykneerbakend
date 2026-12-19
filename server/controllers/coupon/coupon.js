@@ -112,7 +112,7 @@ module.exports.getCoupon = async (request, response, next) => {
 module.exports.getAllCouponsOfUser = async (request, response, next) => {
   try {
     const { userId } = request.params;
-    const userIdObjectId = mongoose.Types.ObjectId(userId);
+    const userIdObjectId = new mongoose.Types.ObjectId(userId);
 
     const coupon = await CouponModel.find({
       userId: userIdObjectId,
