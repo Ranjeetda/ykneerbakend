@@ -54,6 +54,7 @@ module.exports.locationRegister = async (request, response, next) => {
       // storeUPI,
       latitude,
       longitude,
+      deliveredRadius,
       password,
       confirmPassword,
       locationFirebaseToken,
@@ -146,6 +147,8 @@ module.exports.locationRegister = async (request, response, next) => {
       locationCode: storeLocationCode,
       latitude,
       longitude,
+      // In metres. A radius of 0 would never match a customer, so default to 5 km
+      deliveredRadius: Number(deliveredRadius) > 0 ? Number(deliveredRadius) : 5000,
       countryCode,
       password: hashPassword,
       qrCodeLink: qrCodeURL,
