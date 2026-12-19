@@ -22,12 +22,19 @@ const banners = [
   { name: "Welcome Offer", rank: 1, image: "banner-welcome" },
   { name: "Fast Delivery", rank: 2, image: "banner-delivery" },
   { name: "Bulk Discount", rank: 3, image: "banner-bulk" },
+  { name: "Wallet Cashback", rank: 4, image: "banner-wallet" },
+  { name: "Refer and Earn", rank: 5, image: "banner-refer" },
+  { name: "Chilled Water", rank: 6, image: "banner-chilled" },
+  { name: "Return Empty Jars", rank: 7, image: "banner-empty-jar" },
 ];
 
 const products = [
   { brandName: "Bisleri", type: "Water Can", qtyInLiters: "20", unitPrice: 60, unitCostPrice: 80, securityMoney: 150, isWaterChilled: false, productCode: "BIS-20L-CAN", image: "product-can" },
   { brandName: "Bisleri", type: "Water Can", qtyInLiters: "20", unitPrice: 70, unitCostPrice: 90, securityMoney: 150, isWaterChilled: true, productCode: "BIS-20L-CAN-CLD", image: "product-can-chilled" },
   { brandName: "Kinley", type: "Water Can", qtyInLiters: "20", unitPrice: 55, unitCostPrice: 75, securityMoney: 150, isWaterChilled: false, productCode: "KIN-20L-CAN", image: "product-can" },
+  { brandName: "YKNeer", type: "Water Jar", qtyInLiters: "20", unitPrice: 50, unitCostPrice: 70, securityMoney: 150, isWaterChilled: false, productCode: "YKN-20L-JAR", image: "product-jar-single" },
+  { brandName: "YKNeer", type: "Empty Jar", qtyInLiters: "20", unitPrice: 150, unitCostPrice: 150, productCode: "YKN-20L-EMPTY", image: "product-jar-empty" },
+  { brandName: "YKNeer", type: "Water Bottle", qtyInLiters: "1", unitPrice: 15, unitCostPrice: 20, productCode: "YKN-1L-BOTTLE", image: "product-bottle-single" },
   { brandName: "Bisleri", type: "Water Bottle", qtyInLiters: "1", bottlesPerPack: 12, isInPack: true, unitPrice: 144, unitCostPrice: 180, productCode: "BIS-1L-PACK", image: "product-bottle-pack" },
 ];
 
@@ -35,6 +42,9 @@ const products = [
 const offerZone = [
   { name: "Buy 5 Cans, Save More", rank: 1, image: "banner-bulk" },
   { name: "First Order Offer", rank: 2, image: "banner-welcome" },
+  { name: "Weekly Jar Plan", rank: 3, image: "banner-subscribe" },
+  { name: "Wallet Cashback", rank: 4, image: "banner-wallet" },
+  { name: "Chilled Water Special", rank: 5, image: "banner-chilled" },
 ];
 
 // Popup shown on the home page until endDateTime (one year from the run)
@@ -51,11 +61,11 @@ const event = {
 
 // Sample reviews: replace with real customer reviews before launch
 const testimonials = [
-  { name: "Rohit Sharma", rank: 1, rating: 5, reviewDate: "05/11/2026", reviewText: "Water can reached in 30 minutes. Very reliable service." },
-  { name: "Priya Das", rank: 2, rating: 5, reviewDate: "12/11/2026", reviewText: "Chilled cans are really cold and the delivery boy is polite." },
-  { name: "Amit Ghosh", rank: 3, rating: 4, reviewDate: "21/11/2026", reviewText: "Good prices and easy wallet payment. Will order again." },
-  { name: "Sneha Roy", rank: 4, rating: 5, reviewDate: "02/12/2026", reviewText: "Refer and earn coins are a nice bonus. Great app!" },
-  { name: "Suman Paul", rank: 5, rating: 4, reviewDate: "09/12/2026", reviewText: "Easy to reorder every week. Cans are always sealed." },
+  { name: "Rohit Sharma", rank: 1, avatar: "avatar-1", rating: 5, reviewDate: "05/11/2026", reviewText: "Water can reached in 30 minutes. Very reliable service." },
+  { name: "Priya Das", rank: 2, avatar: "avatar-2", rating: 5, reviewDate: "12/11/2026", reviewText: "Chilled cans are really cold and the delivery boy is polite." },
+  { name: "Amit Ghosh", rank: 3, avatar: "avatar-3", rating: 4, reviewDate: "21/11/2026", reviewText: "Good prices and easy wallet payment. Will order again." },
+  { name: "Sneha Roy", rank: 4, avatar: "avatar-4", rating: 5, reviewDate: "02/12/2026", reviewText: "Refer and earn coins are a nice bonus. Great app!" },
+  { name: "Suman Paul", rank: 5, avatar: "avatar-5", rating: 4, reviewDate: "09/12/2026", reviewText: "Easy to reorder every week. Cans are always sealed." },
 ];
 
 // Sample images are committed in server/assets/sample-images and served by GitHub,
@@ -107,7 +117,7 @@ const isSample = (link = "") => link.startsWith("https://placehold.co/") || link
           await Product.updateOne({ _id: product._id }, { imageLink });
         }
         if (!(await ProductDescription.exists({ productId: product._id, isDeleted: false }))) {
-          const unit = p.isInPack ? `Pack of ${p.bottlesPerPack} x ${p.qtyInLiters} L bottles` : `${p.qtyInLiters} L can`;
+          const unit = p.isInPack ? `Pack of ${p.bottlesPerPack} x ${p.qtyInLiters} L bottles` : p.type === "Empty Jar" ? `${p.qtyInLiters} L empty jar` : p.type === "Water Bottle" ? `${p.qtyInLiters} L bottle` : `${p.qtyInLiters} L can`;
           const title = `${p.brandName} ${p.type}`;
           await ProductDescription.create({
             productId: product._id,
@@ -131,9 +141,11 @@ const isSample = (link = "") => link.startsWith("https://placehold.co/") || link
       await Event.updateOne({ _id: existingEvent._id }, { isActive: true, endDateTime: oneYear });
     }
     for (const t of testimonials) {
-      if (!(await TestimonialNew.exists({ name: t.name, isDeleted: false }))) {
-        await TestimonialNew.create({ ...t, profileImgLink: imageUrl("product-can") });
-      }
+      const { avatar, ...rest } = t;
+      const profileImgLink = imageUrl(avatar);
+      const existingT = await TestimonialNew.findOne({ name: t.name, isDeleted: false });
+      if (!existingT) await TestimonialNew.create({ ...rest, profileImgLink });
+      else if (isSample(existingT.profileImgLink)) await TestimonialNew.updateOne({ _id: existingT._id }, { profileImgLink });
     }
     console.log("Applied.");
   } else {
