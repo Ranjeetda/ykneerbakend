@@ -1,6 +1,6 @@
 /**
  * Fills ONE user (--phone=..., default 9999900000; created if missing) with dummy cart, wallet, coins,
- * notifications, popups, an app review, referral code and order history, so every per-user API returns data.
+ * notifications, popups, an app review, referral code, order history and coupons, so every per-user API returns data.
  * Only the phone you pass is touched; wallet/coins are raised to the dummy
  * values only if lower, and the password is never changed.
  *   node server/scripts/seed-demo-user.js            -> dry run (read-only)
@@ -19,6 +19,8 @@ const AppReview = require("../models/app-review");
 const AppUpdate = require("../models/app-update");
 const Referral = require("../models/referral");
 const Order = require("../models/order");
+const Coupon = require("../models/coupon");
+const RechargeWalletCoupon = require("../models/recharge-wallet-coupon");
 
 const apply = process.argv.includes("--apply");
 // Pass --phone=9116450742 to fill an existing account (or create it if missing)
@@ -133,6 +135,29 @@ const tag = DEMO_PHONE.slice(-4);
         isLiftAvailable: addr.isLiftAvailable, deliveryFloor: addr.deliveryFloor, landmark: addr.landmark, street: addr.street,
         city: addr.city, state: addr.state, country: "India", pincode: addr.pincode, latitude: addr.latitude, longitude: addr.longitude, addressType: addr.addressType },
     });
+  }
+  // GET /coupons/{id}/getAllCoupons (only unused, unexpired coupons are listed)
+  const nextYear = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000);
+  const coupons = [
+    { couponCode: "TEST10", description: "10% off, up to Rs 50", couponType: "PERCENT", discountPercent: 10, maxDiscount: 50, minOrderAmount: 100 },
+    { couponCode: "FLAT30", description: "Flat Rs 30 off on orders above Rs 200", couponType: "AMOUNT", discountAmount: 30, minOrderAmount: 200 },
+    { couponCode: "SAVE50", description: "Flat Rs 50 off on orders above Rs 500", couponType: "AMOUNT", discountAmount: 50, minOrderAmount: 500 },
+    { couponCode: "WELCOME20", description: "20% off your first order, up to Rs 100", couponType: "PERCENT", discountPercent: 20, maxDiscount: 100, minOrderAmount: 0 },
+  ];
+  for (const c of coupons) {
+    if (!(await Coupon.exists({ userId: user._id, couponCode: c.couponCode, isDeleted: false }))) {
+      await Coupon.create({ ...c, userId: user._id, onlyForFirstOrder: false, expiryDate: nextYear });
+    }
+  }
+  // GET /coupons/fetch-wallet-coupon (same list for every user)
+  const walletCoupons = [
+    { couponName: "Add Rs 100", amount: 100, getExtraMoney: 10, description: "Get Rs 10 extra" },
+    { couponName: "Add Rs 200", amount: 200, getExtraMoney: 25, description: "Get Rs 25 extra" },
+    { couponName: "Add Rs 500", amount: 500, getExtraMoney: 75, description: "Get Rs 75 extra" },
+    { couponName: "Add Rs 1000", amount: 1000, getExtraMoney: 200, description: "Get Rs 200 extra" },
+  ];
+  for (const w of walletCoupons) {
+    if (!(await RechargeWalletCoupon.exists({ amount: w.amount, isDeleted: false }))) await RechargeWalletCoupon.create(w);
   }
   console.log(`Applied. Demo user id: ${user._id} cart: ${user.cart}`);
 })().catch((e) => { console.error(e.message); process.exit(1); }).finally(() => mongoose.disconnect());
