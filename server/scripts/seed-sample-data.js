@@ -10,13 +10,14 @@ const config = require("../configs/config");
 const Slider = require("../models/slider-image");
 const Product = require("../models/product");
 const Location = require("../models/location");
+const ProductDescription = require("../models/productDescription");
 
 const apply = process.argv.includes("--apply");
 
 const banners = [
-  { name: "Welcome Offer", rank: 1, imageLink: "https://placehold.co/1200x500/0a84ff/ffffff?text=Pure+Water+Delivered" },
-  { name: "Fast Delivery", rank: 2, imageLink: "https://placehold.co/1200x500/00b894/ffffff?text=Fast+Delivery+in+30+Mins" },
-  { name: "Bulk Discount", rank: 3, imageLink: "https://placehold.co/1200x500/fd9644/ffffff?text=Save+More+on+Bulk+Orders" },
+  { name: "Welcome Offer", rank: 1, imageLink: "https://placehold.co/1200x500/0a84ff/ffffff.png?text=Pure+Water+Delivered" },
+  { name: "Fast Delivery", rank: 2, imageLink: "https://placehold.co/1200x500/00b894/ffffff.png?text=Fast+Delivery+in+30+Mins" },
+  { name: "Bulk Discount", rank: 3, imageLink: "https://placehold.co/1200x500/fd9644/ffffff.png?text=Save+More+on+Bulk+Orders" },
 ];
 
 const products = [
@@ -35,13 +36,31 @@ const products = [
 
   if (apply) {
     for (const b of banners) {
-      if (!(await Slider.exists({ name: b.name, isDeleted: false }))) await Slider.create(b);
+      const existing = await Slider.findOne({ name: b.name, isDeleted: false });
+      if (!existing) await Slider.create(b);
+      // Repair earlier placeholder links without ".png": they return SVG, which the app cannot show
+      else if (existing.imageLink.startsWith("https://placehold.co/")) await Slider.updateOne({ _id: existing._id }, { imageLink: b.imageLink });
     }
     for (const l of locations) {
       for (const p of products) {
         const q = { locationId: l._id, productCode: p.productCode, isDeleted: false };
-        if (!(await Product.exists(q))) {
-          await Product.create({ ...p, supplierId: l.supplierId, locationId: l._id, imageLink: "https://placehold.co/400x400/png?text=" + encodeURIComponent(p.brandName) });
+        let product = await Product.findOne(q);
+        if (!product) {
+          product = await Product.create({ ...p, supplierId: l.supplierId, locationId: l._id, imageLink: "https://placehold.co/400x400/png?text=" + encodeURIComponent(p.brandName) });
+        }
+        if (!(await ProductDescription.exists({ productId: product._id, isDeleted: false }))) {
+          const unit = p.isInPack ? `Pack of ${p.bottlesPerPack} x ${p.qtyInLiters} L bottles` : `${p.qtyInLiters} L can`;
+          const title = `${p.brandName} ${p.type}`;
+          await ProductDescription.create({
+            productId: product._id,
+            productTitle: title,
+            data: {
+              Unit: unit,
+              "Product Description": `${title}, ${unit}${p.isWaterChilled ? ", delivered chilled" : ""}.`,
+              Features: "Delivered to your address",
+              Disclaimer: "Please check the seal before accepting delivery.",
+            },
+          });
         }
       }
     }

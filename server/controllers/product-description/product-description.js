@@ -14,10 +14,13 @@ module.exports.addProductDescription = async (request, response) => {
   const productDescription = await productDescriptionModel.create({
     productId,
     productTitle,
-    unit,
-    description,
-    keyFeatures,
-    Disclaimer,
+    // The model keeps these fields under "data"
+    data: {
+      Unit: unit,
+      "Product Description": description,
+      Features: keyFeatures,
+      Disclaimer,
+    },
   });
 
   if (!productDescription) {
