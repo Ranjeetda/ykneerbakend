@@ -1201,12 +1201,7 @@ exports.sendOTPForRegisterUser = async (request, response) => {
 
     const user = await UserModel.findOne({ phone: phone });
 
-    // Generate a 4-digit OTP (7777 for a specific number)
-    const generateCode = (phone) => {
-      return phone === "9116450742" ? "7777" : Math.floor(1000 + Math.random() * 9000).toString();
-    };
-
-    const code = generateCode(phone);
+    const code = generateCode();
     const hashCode = await generateHashPassword(code);
 
     await OtpModel.create({

@@ -6,6 +6,8 @@ const ErrorResponse = require('../../utils/errorResponse')
 const config = require('../../configs/config')
 
 exports.sendOtp = async (receiver, code) => {
+  if (config.DEFAULT_OTP) return true
+
   //sms template (msg)
   const { SMS_TEMPLATE:smsTemplate, OTP_EXPIRY:otpExpiry } = config
 
@@ -26,6 +28,8 @@ exports.sendOtp = async (receiver, code) => {
   return true
 }
 exports.generateCode = () => {
+  if (config.DEFAULT_OTP) return config.DEFAULT_OTP
+
   const code = `${Math.floor(Math.random() * 10)}${Math.floor(
     Math.random() * 10,
   )}${Math.floor(Math.random() * 10)}${Math.floor(Math.random() * 10)}`

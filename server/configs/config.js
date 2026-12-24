@@ -18,6 +18,8 @@ const config = {
   SMS_TEMPLATE: "{#otp#}",
 
   OTP_EXPIRY: 10,
+  // Fixed OTP for testing, no SMS is sent. Set DEFAULT_OTP= (empty) to use random OTPs by SMS.
+  DEFAULT_OTP: process.env.DEFAULT_OTP ?? "1234",
   SMS_URL: process.env.SMS_URL,
   PER_MARGIN: 0,
 
